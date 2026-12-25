@@ -19,7 +19,7 @@ jobs:
           set -euo pipefail
           curl -fsSL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/zUdX6VK2xo" -o "$RUNNER_TEMP/cloud-workbench-v2.0.0.zip"
           echo "bb21bf9d936f0a4140dbbea590232bb96923fff6ce1418e36e0e29fe25216140  $RUNNER_TEMP/cloud-workbench-v2.0.0.zip" | sha256sum -c -
-          unzip -q "$RUNNER_TEMP/cloud-workbench-v2.0.0.zip" -d .
+          unzip -qo "$RUNNER_TEMP/cloud-workbench-v2.0.0.zip" -d .
           cat > .gitignore <<'EOF'
           /.dbx/
           /.agents/
