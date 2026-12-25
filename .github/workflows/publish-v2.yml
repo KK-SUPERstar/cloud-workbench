@@ -33,7 +33,6 @@ jobs:
       - name: Commit published source
         run: |
           set -euo pipefail
-          rm -f .github/workflows/publish-v2.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
