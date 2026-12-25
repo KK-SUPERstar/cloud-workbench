@@ -1,85 +1,71 @@
-# 云电脑工作台（cloud-workbench）v2.0.0
+# 云电脑工作台
 
-面向所有豆包云电脑用户的自包含、开箱即用原生插件。随包提供按需加载的业务 Skill、隔离运行环境安装器、配置模板、生命周期与修复脚本。插件包内**不包含**任何 Token、Cookie 密钥、运行时目录或个人配置；运行环境完全位于当前用户 `$HOME` 下，与插件代码分离，可独立升级。
+在豆包里说一句话，就得到一个能在浏览器里写代码、跑 Notebook、管理项目文件的工作台。
 
-## 固定信息
+> 不用自己装环境，不用敲命令，不用配置。
 
-- 展示名称：`云电脑工作台`
-- 插件标识：`cloud-workbench`
-- 触发指令：`打开云电脑工作台`（兼容 `打开开发工作台`）
-- 随包 Skill：`skills/cloud-workbench/SKILL.md`
-- 发布包版本：`2.0.0`（原生插件资源 ID 与平台版本由同一插件工程升级，不另建插件）
+## 怎么用
 
-## 用户只需一个动作
+**安装链接（豆包插件）：**
 
-说一句 **「打开云电脑工作台」**。Skill 按需加载后执行 `scripts/ensure.sh`：
+👉 https://www.doubao.com/share-plugin/cfgmrq5jrj3p42joioe0jczrc0tdfwq5
 
-- **首次调用**：自动检测环境 → 在 `$HOME/.local/share/cloud-workbench` 建立持久化运行时 → 建立 `$HOME/projects` 工作区（仅空工作区写入 `welcome.ipynb`）→ 生成当前用户独立的 Token 与 Cookie 密钥（600）→ 渲染仅监听 `127.0.0.1` 的配置 → 创建独立 venv 并按 `requirements.txt` 安装 JupyterLab 4.4.5 及内核依赖（不读取系统已安装 JupyterLab）→ 启动并验证 → 用官方 `bu` 浏览器打开、登录，并发起 `browserControl` 用户接管。
-- **后续调用**：识别已部署环境；健康则零改动直接打开；已停止则自动启动；权限错误、配置损坏、venv 损坏、陈旧 pid、临时 runtime 丢失自动安全修复；不重复安装、不轮换已有凭证、不覆盖用户项目。
-- **容器重建**：`$HOME` 持久层中的运行时、凭证、配置与工作区保留；脚本自动清理陈旧 pid，恢复缺失组件并重启服务。
+1. 打开上面的链接，按页面提示把「云电脑工作台」安装到你自己的豆包账号。
+2. 在豆包里选择「工作·云电脑」环境（手机端在顶部环境下拉里选），新开一个对话。
+3. 发送：**打开云电脑工作台**
+4. 第一次使用会自动准备环境，通常需要等几分钟。准备好后，官方远程浏览器会自动打开工作台并弹出接管确认，点确认就可以开始用。
 
-## 架构
+之后每次只要再说一句「打开云电脑工作台」：
 
-```text
-插件包（版本化、可导出/恢复，不含密钥）
-└── skills/cloud-workbench/
-    ├── SKILL.md                       # 按需加载的触发与浏览器接管流程
-    ├── requirements.txt               # 隔离运行时依赖清单
-    ├── templates/
-    │   ├── jupyter_server_config.py.tmpl
-    │   └── welcome.ipynb
-    ├── references/recovery.md
-    └── scripts/
-        ├── lib.sh                     # 动态路径、布局、认证、配置、venv、启停、健康检查
-        ├── ensure.sh                  # 唯一常规入口：安装/初始化/启动/修复/恢复 + JSON 输出
-        ├── bootstrap.sh               # 仅安装/重建隔离 venv（多 Python 回退）
-        ├── init.sh                    # 初始化布局/工作区/凭证/配置（只补缺失，不轮换）
-        ├── start.sh                   # ensure 别名
-        ├── stop.sh                    # 仅停止自己的 JupyterLab 进程
-        ├── status.sh                  # 只读状态（支持 --json）
-        ├── doctor.sh                  # 诊断与 --fix 安全修复
-        ├── repair.sh                  # doctor --fix + ensure
-        └── workbench-ensure.sh        # 旧入口兼容别名
+- 工作台已经开着：直接打开；
+- 工作台被关掉了：自动启动；
+- 环境出了小问题：自动检查并修复；
+- 不会重复安装，不会覆盖你的项目文件。
 
-当前用户运行环境（独立于插件代码，仅用户可读，不随包分发）
-└── $HOME/
-    ├── projects/                      # 持久化工作区（已有内容永不覆盖）
-    └── .local/share/cloud-workbench/
-        ├── venv/                      # 隔离 JupyterLab 运行时（无系统 site-packages）
-        ├── config/jupyter_server_config.py
-        ├── config/jupyter_cookie_secret   # 600，首次生成后不轮换
-        ├── token                          # 600，首次生成后不轮换
-        ├── data/ state/manifest.json
-        ├── server.log / server.pid / install.log
-        └── ...
-```
+也可以兼容旧口令「打开开发工作台」。
 
-所有路径由 `$HOME` 推导，可用环境变量覆盖：`CLOUD_WORKBENCH_HOME`、`CLOUD_WORKBENCH_WORKSPACE`、`CLOUD_WORKBENCH_PORT`、`CLOUD_WORKBENCH_URL`、`CLOUD_WORKBENCH_PYTHON`、`CLOUD_WORKBENCH_RUNTIME_DIR`。
+## 第一次使用会发生什么
 
-### 安全与边界
+- 自动检查你的云电脑环境是否可用；
+- 在你自己的用户目录下安装一份独立的 JupyterLab，不会改动系统里原有的软件；
+- 自动生成只属于你的登录凭证，只保存在你的云电脑里；
+- 准备项目目录 `~/projects`；如果里面已经有文件，不会覆盖；
+- 启动工作台，并通过豆包官方远程浏览器打开、登录，然后把操作权交给你。
 
-- 服务仅绑定 `127.0.0.1`，`allow_remote_access=False`，`port_retries=0`。
-- 端口被其他进程占用时拒绝杀死对方并返回失败；只管理自己 pid 文件记录的 JupyterLab 进程。
-- 不修改平台开关、Caddy、nginx 或鉴权；不使用第三方 VPN、隧道、外部域名或端口映射。
-- 插件包、日志、脚本、JSON 输出均不包含 Token/Cookie 密钥；浏览器登录令牌只在内存中读取拼接，不打印。
-- 兼容 v1 个人运行时迁移：首次初始化新运行目录时，仅复制旧目录已有 `token`/`cookie_secret` 并停止旧 pid 文件记录的 JupyterLab，保留认证和原有 `~/projects` 项目。
+整个过程不需要你手动输命令、装依赖或改配置。
 
-## 维护与发布
+## 你的东西放在哪
 
-```bash
-export PATH="/runtime/official-cli/bin:$PATH"
-cd <插件工程目录>
-dbx status --source personal --json
-dbx pull --id 541865479682 --source personal --cwd <空目录>   # 恢复校验
-dbx upload --source personal                                   # 更新同一个个人插件
-dbx list --source personal --type plugin --json
-```
+- 项目文件：`~/projects`
+- 运行环境与配置：`~/.local/share/cloud-workbench`
 
-- 版本化：Git 提交 + tag（`v2.0.0`），导出 ZIP 使用同一版本号。
-- 导出：仅打包 `plugin.json`、`README.md`、`skills/`、`com.doubao/assets/`；不打包 `.git/`、`.dbx/`、`.agents/`、`project.json`、运行时目录或任何密钥。
-- 恢复：空目录 `dbx pull --id <个人插件ID>`，或 `dbx share import "<分享链接>"`（需确认接收账号）。
-- 升级：在同一插件工程修改并上传，保留原插件 ID `541865479682` 与版本递增关系。
+你的工作区和登录凭证只属于你自己的云电脑账号，不会和插件作者或其他使用者共用。
 
-## 本地验收
+注意：重要文件建议另外备份到自己的网盘或 GitHub；插件只负责运行工作台，不负责备份。卸载插件不会主动删除 `~/projects` 里的文件，但云电脑被重置或释放后文件是否还在，取决于平台对磁盘的保留规则。
 
-`v2.0.0` 已在临时 `HOME` + 独立端口完成零基础隔离测试，覆盖首次安装/初始化/启动、第二次与重复调用零动作、停止后自动启动、凭证不轮换、权限修复、配置损坏修复、venv 损坏重建、陈旧 pid/临时 runtime 清理、端口被占用拒绝误杀、数据保留、隔离内核执行与官方 `bu` 浏览器登录/接管。详见交付时的验收记录。
+## 常见问题
+
+**第一次为什么比较慢？**
+第一次要下载并安装 JupyterLab 和运行依赖，通常几分钟；装好以后再次打开会很快。
+
+**需要我自己准备 Python 或密钥吗？**
+不需要。只要云电脑镜像带有 Python 3.9 或更高版本，其余由插件自动完成；登录凭证也在首次运行时自动生成。
+
+**提示端口被占用怎么办？**
+工作台默认使用本机 `127.0.0.1:8890`。如果这个端口已经被别的程序占用，插件不会去杀别人的进程，会提示失败；等占用释放后再发一次「打开云电脑工作台」即可。
+
+**这个链接分享的是什么？**
+是豆包打包好的「云电脑工作台」个人插件副本。对方安装后得到自己的独立副本，之后插件更新不会自动同步，需要重新通过新版链接安装。
+
+**安全吗？会不会影响我的电脑？**
+工作台只监听本机回环地址 `127.0.0.1`，不对外开放公网端口，也不使用第三方 VPN、隧道或端口映射；不修改平台设置。插件包里不包含任何人的登录凭证，凭证只在你自己的云电脑里生成和保存。
+
+## 给开发者
+
+- 插件名称：`云电脑工作台`（标识 `cloud-workbench`）
+- 当前发布包版本：`v2.0.0`；个人插件平台版本：`1.0.1`
+- 分享给普通用户请用上面的豆包插件分享链接；本仓库中的源码和 Release ZIP 是给开发者查看、审查或二次开发用的，普通用户不需要下载。
+- 随包技能与脚本位于 `skills/cloud-workbench/`，包含首次安装、启动、诊断、修复、停止和状态检查逻辑；运行环境与插件代码分离，支持后续升级。
+- 首次调用时会自动创建独立 Python 虚拟环境并安装 `requirements.txt` 中的依赖，不读取系统已安装的 JupyterLab；所有路径都基于当前用户 `$HOME` 动态推导，不依赖某台特定云电脑。
+- 服务仅绑定 `127.0.0.1`，端口冲突时不误杀其他进程；Token 与 Cookie 密钥权限为 `600`，仅缺失时生成，不轮换。
+- 本仓库不包含任何 Token、Cookie 密钥、运行时目录或个人配置。
