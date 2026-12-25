@@ -1,0 +1,29 @@
+"""cloud-workbench JupyterLab configuration template.
+
+Rendered by scripts/init.sh / scripts/ensure.sh into the per-user runtime
+directory. Loopback only; credentials are read from 0600 files at runtime and
+are never embedded in the plugin package.
+"""
+
+from pathlib import Path
+
+c = get_config()
+
+base = Path(__WB_HOME__)
+
+c.ServerApp.ip = "127.0.0.1"
+c.ServerApp.port = __PORT__
+c.ServerApp.port_retries = 0
+c.ServerApp.open_browser = False
+c.ServerApp.allow_remote_access = False
+c.ServerApp.allow_root = False
+c.ServerApp.root_dir = __WORKSPACE__
+c.ServerApp.default_url = "/lab"
+
+c.IdentityProvider.token = (base / "token").read_text(encoding="utf-8").strip()
+c.ServerApp.password = ""
+c.ServerApp.cookie_secret_file = str(base / "config" / "jupyter_cookie_secret")
+
+c.ServerApp.terminado_settings = {"shell_command": ["/bin/bash"]}
+c.ServerApp.quit_button = True
+c.LabApp.collaborative = False

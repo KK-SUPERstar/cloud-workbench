@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cloud-workbench",
+  "description": "云电脑工作台：当用户说「打开云电脑工作台」时按需加载 Skill，首次自动安装、初始化并启动完整 JupyterLab 工作台，后续自动恢复与安全修复，通过官方远程浏览器登录并交由用户接管。",
+  "extensions": {
+    "com.doubao": {
+      "displayName": {
+        "zh": "云电脑工作台"
+      },
+      "displayDescription": {
+        "zh": "自包含的云电脑开发工作台：按需自动安装和启动回环 JupyterLab，持久化工作区与认证，异常自动修复，官方远程浏览器登录与用户接管。"
+      },
+      "icon": "./com.doubao/assets/icon.png"
+    }
+  }
+}

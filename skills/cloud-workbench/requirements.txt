@@ -1,0 +1,5 @@
+# Runtime dependencies installed into the per-user isolated venv.
+# The plugin never relies on a pre-existing JupyterLab installation.
+jupyterlab==4.4.5
+ipykernel>=6.29,<8
+ipywidgets>=8.1,<9

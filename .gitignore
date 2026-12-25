@@ -1,0 +1,7 @@
+/.dbx/
+/.agents/
+/project.json
+/AGENTS.md
+/DESIGN.md
+__pycache__/
+*.pyc
