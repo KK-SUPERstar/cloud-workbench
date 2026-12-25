@@ -1,0 +1,31 @@
+name: diag
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe CDN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          {
+            echo "date: $(date -u)"
+            echo "--- head aka zip ---"
+            curl -sS -I -L --max-time 20 -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/zUdX6VK2xo" | head -30
+            echo "--- get aka zip ---"
+            code=$(curl -sS -L --max-time 30 -A "Mozilla/5.0" -o /tmp/x.zip -w "%{http_code}" "https://aka.doubaocdn.com/s/zUdX6VK2xo")
+            echo "code=$code size=$(stat -c%s /tmp/x.zip 2>/dev/null || echo 0)"
+            echo "--- try jina ---"
+            curl -sS -I --max-time 15 "https://r.jina.ai/https://aka.doubaocdn.com/s/zUdX6VK2xo" | head -10
+          } > /tmp/diag.txt 2>&1
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "CDN probe" --body-file /tmp/diag.txt
